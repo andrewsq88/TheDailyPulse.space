@@ -3,7 +3,20 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/home.js": {
+      "includeFiles": "{index.html,dist/index.html}"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/home"
+    },
+    {
+      "source": "/index.html",
+      "destination": "/api/home"
+    },
     {
       "source": "/.netlify/functions/:name",
       "destination": "/api/:name"
