@@ -27,7 +27,7 @@ export const AD_UNITS = {
 export const STORY_AD_LIMIT = 2;
 export const MOBILE_BREAKPOINT = 768;
 
-const BLOCKED_PATH = /^\/(terms|privacy|cookies)(\.html)?\/?$/i;
+const BLOCKED_PATH = /^\/(terms|privacy|cookies|advertise)(\.html)?\/?$/i;
 
 export function adsAllowedOnPath(pathname) {
   const path = String(pathname || '/').split('?')[0].split('#')[0];

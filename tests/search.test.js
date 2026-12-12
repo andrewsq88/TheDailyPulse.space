@@ -421,6 +421,7 @@ describe('search indexing', { concurrency: 1 }, () => {
       'https://thedailypulse.space/tech',
       'https://thedailypulse.space/finance',
       'https://thedailypulse.space/world',
+      'https://thedailypulse.space/advertise',
       'https://thedailypulse.space/privacy.html',
       'https://thedailypulse.space/terms.html',
       'https://thedailypulse.space/cookies.html',
