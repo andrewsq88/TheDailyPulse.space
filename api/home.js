@@ -18,7 +18,7 @@ export const FEED_TIMEOUT_MS = 8000;
 export const FRESH_CDN_CACHE = 'public, s-maxage=300, stale-while-revalidate=600';
 export const FALLBACK_CDN_CACHE = 'public, s-maxage=60, stale-while-revalidate=120';
 
-function withTimeout(promise, timeoutMs) {
+export function withTimeout(promise, timeoutMs) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('feed timeout')), timeoutMs);
     promise.then(
@@ -35,7 +35,9 @@ function withTimeout(promise, timeoutMs) {
 }
 
 export function homepageFileCandidates() {
-  const relatives = [join('dist', 'index.html'), 'index.html'];
+  // The built file is not dist/index.html. Vercel serves that path before rewrites,
+  // which froze "/" on the deploy-time copy. The function reads the renamed template.
+  const relatives = [join('build', 'home-template.html'), join('dist', 'index.html'), 'index.html'];
   const roots = [process.cwd(), MODULE_ROOT];
   const paths = [];
   for (const root of roots) {

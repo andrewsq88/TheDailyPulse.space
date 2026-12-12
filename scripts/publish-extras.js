@@ -5,7 +5,7 @@
  * IndexNow is notified when INDEXNOW_KEY is set. The key is public, but it is
  * read from the environment and never printed.
  */
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { getStories, itemListJsonLd, resetFeedCache, storyCardsHtml } from '../netlify/functions/feeds.js';
 import { indexNowUrls, pingIndexNow, writeIndexNowKeyFile } from '../lib/search-index.js';
 
@@ -47,7 +47,10 @@ try {
   console.warn(`Headline injection skipped: ${error instanceof Error ? error.message : error}`);
 }
 
-await writeFile(indexPath, html);
+await mkdir(new URL('../build/', import.meta.url), { recursive: true });
+await writeFile(new URL('../build/home-template.html', import.meta.url), html);
+await rm(indexPath, { force: true });
+console.log('Homepage template written to build/home-template.html; dist/index.html removed so / is dynamic');
 
 try {
   const keyFile = await writeIndexNowKeyFile(new URL('../dist/', import.meta.url));

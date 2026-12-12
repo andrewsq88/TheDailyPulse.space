@@ -81,6 +81,9 @@ describe('search indexing', { concurrency: 1 }, () => {
     assert.equal(xml.includes(`<loc>${storyUrl(old.link)}</loc>`), true);
     assert.equal(xml.includes(`<loc>${storyUrl(undated.link)}</loc>`), true);
     assert.equal(xml.includes('<loc>https://thedailypulse.space/</loc>'), true);
+    assert.equal(xml.includes('<loc>https://thedailypulse.space/tech</loc>'), true);
+    assert.equal(xml.includes('<loc>https://thedailypulse.space/finance</loc>'), true);
+    assert.equal(xml.includes('<loc>https://thedailypulse.space/world</loc>'), true);
     assert.equal(xml.includes('<lastmod>2026-10-25T11:00:00Z</lastmod>'), true);
     assert.equal(xml.includes(`<loc>https://thedailypulse.space/privacy.html</loc>`), true);
     assert.equal(xml.includes(`<lastmod>${PRIVACY_LASTMOD}</lastmod>`), true);
@@ -199,6 +202,8 @@ describe('search indexing', { concurrency: 1 }, () => {
     for (const bot of ['Googlebot', 'Bingbot', 'GPTBot', 'ClaudeBot', 'AdsBot-Google', 'OAI-SearchBot', 'PerplexityBot', 'Google-Extended']) {
       assert.equal(new RegExp(`User-agent: ${bot}\\r?\\nAllow: /`).test(robots), true, bot);
     }
+    const googlebot = robots.split(/\n\n/).find((block) => block.startsWith('User-agent: Googlebot'));
+    assert.equal(googlebot.includes('Disallow: /api/'), true);
     const llms = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
     assert.equal(llms.includes('daily one-page news digest'), true);
     assert.equal(llms.includes('https://thedailypulse.space/'), true);
@@ -413,6 +418,9 @@ describe('search indexing', { concurrency: 1 }, () => {
     assert.equal(new Set(descriptions).size, descriptions.length);
     assert.deepEqual(sitemapEntries([]).map((entry) => entry.loc), [
       'https://thedailypulse.space/',
+      'https://thedailypulse.space/tech',
+      'https://thedailypulse.space/finance',
+      'https://thedailypulse.space/world',
       'https://thedailypulse.space/privacy.html',
       'https://thedailypulse.space/terms.html',
       'https://thedailypulse.space/cookies.html',

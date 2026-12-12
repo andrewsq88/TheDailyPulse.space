@@ -7,6 +7,7 @@ import {
   FRESH_CDN_CACHE,
   readHomepageHtml,
 } from '../api/home.js';
+import { storyUrl } from '../lib/search-index.js';
 
 const page = '<head><!-- headline-jsonld:start -->\nOLD\n<!-- headline-jsonld:end --></head><div><!-- headlines:start -->\nOLD\n<!-- headlines:end --></div>';
 
@@ -52,6 +53,9 @@ test('homepage swaps baked headlines and caches the CDN response', async () => {
   assert.equal(res.body.includes('OLD'), false);
   assert.equal(res.body.includes('Today $&amp; &lt;b&gt;'), true);
   assert.equal(res.body.includes('"@type":"ItemList"'), true);
+  assert.equal(res.body.includes(storyUrl(story.link)), true);
+  assert.equal(res.body.includes('href="https://example.com/a"'), false);
+  assert.equal(res.body.includes('target="_blank"'), false);
   assert.equal(res.headers['Vercel-CDN-Cache-Control'], FRESH_CDN_CACHE);
   assert.equal(res.headers['CDN-Cache-Control'], FRESH_CDN_CACHE);
   assert.match(res.headers['Cache-Control'], /s-maxage=300/);
@@ -123,6 +127,7 @@ test('vercel.json sends the homepage to the cached function', () => {
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
   const routes = config.rewrites.filter((rule) => rule.destination === '/api/home');
   assert.deepEqual(routes.map((rule) => rule.source).sort(), ['/', '/index.html']);
-  assert.match(config.functions['api/home.js'].includeFiles, /dist\/index\.html/);
+  assert.match(config.functions['api/home.js'].includeFiles, /build\/home-template\.html/);
   assert.match(config.functions['api/home.js'].includeFiles, /index\.html/);
+  assert.equal(config.functions['api/home.js'].includeFiles.includes('dist/index.html'), false);
 });

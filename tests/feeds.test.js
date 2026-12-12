@@ -9,10 +9,13 @@ import {
   itemListJsonLd,
   excerptText,
   parseFeedXml,
+  pickFeedImage,
   plainText,
   resetFeedCache,
   storyCardsHtml,
 } from '../netlify/functions/feeds.js';
+import { cleanSourceName } from '../lib/source-name.js';
+import { storyUrl } from '../lib/search-index.js';
 
 const RSS_FIXTURE = `<?xml version="1.0"?>
 <rss version="2.0">
@@ -113,6 +116,7 @@ test('getStories caches a warm result and serves it when upstream later fails', 
   const first = await getStories({ fetchImpl, now: 1_000, ttlMs: 5_000 });
   assert.equal(first.cache, 'fresh');
   assert.equal(first.stories.length, FEEDS.length);
+  assert.equal(first.stories[0].pageUrl, storyUrl(first.stories[0].link));
   assert.equal(calls, FEEDS.length);
 
   const second = await getStories({ fetchImpl: async () => { throw new Error('should not fetch'); }, now: 2_000, ttlMs: 5_000 });
@@ -171,9 +175,35 @@ test('story html and json-ld escape headline text', () => {
   }]);
   assert.equal(html.includes('<script>'), false);
   assert.equal(html.includes('A &lt;script&gt; &amp; &quot;quote&quot;'), true);
+  assert.equal(html.includes(`href="${storyUrl('https://example.com/a')}"`), true);
+  assert.equal(html.includes('href="https://example.com/a"'), false);
+  assert.equal(html.includes('target="_blank"'), false);
   const json = itemListJsonLd([{ title: 'A </script> story', link: 'https://example.com/a' }]);
   assert.equal(json.includes('</script>'), false);
-  assert.equal(JSON.parse(json)['@type'], 'ItemList');
+  const parsed = JSON.parse(json);
+  assert.equal(parsed['@type'], 'ItemList');
+  assert.equal(parsed.itemListElement[0].url, storyUrl('https://example.com/a'));
+});
+
+test('publisher names and wide feed images are normalized', () => {
+  assert.equal(cleanSourceName('Yahoo! Finance: ^GSPC News'), 'Yahoo Finance');
+  assert.equal(cleanSourceName('NYT > World News'), 'The New York Times');
+  assert.equal(cleanSourceName('Cointelegraph.com News'), 'Cointelegraph');
+  assert.equal(cleanSourceName('Example & Co'), 'Example & Co');
+
+  const yahoo = parseFeedXml(`<rss><channel><image><title>Yahoo! Finance: ^GSPC News</title></image>
+    <item><title>Markets</title><link>https://example.com/y</link><description>Hi</description></item>
+    </channel></rss>`, { category: 'finance', fallbackName: 'Yahoo Finance' });
+  assert.equal(yahoo[0].sourceName, 'Yahoo Finance');
+
+  const nyt = parseFeedXml(`<rss><channel><title>NYT &gt; World News</title>
+    <item><title>Dispatch</title><link>https://example.com/n</link>
+      <media:thumbnail url="https://images.example.com/small.jpg" width="240"/>
+      <media:content url="https://images.example.com/wide.jpg" medium="image" width="1800" height="1200"/>
+    </item></channel></rss>`, { category: 'world', fallbackName: 'NYT World News' });
+  assert.equal(nyt[0].sourceName, 'The New York Times');
+  assert.equal(nyt[0].thumbnail, 'https://images.example.com/wide.jpg');
+  assert.equal(pickFeedImage('<media:thumbnail url="https://images.example.com/only.jpg" width="240"/>'), 'https://images.example.com/only.jpg');
 });
 
 test('pages call the same-origin feed function and keep the live ad units', () => {
