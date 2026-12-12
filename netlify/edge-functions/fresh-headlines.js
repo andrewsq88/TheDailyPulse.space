@@ -14,11 +14,11 @@ function replaceMarked(html, name, contents) {
   return html.replace(pattern, () => `<!-- ${name}:start -->\n${contents}\n<!-- ${name}:end -->`);
 }
 
-export function injectHeadlines(html, items) {
+export function injectHeadlines(html, items, options = {}) {
   const top = (items || []).slice(0, 12);
   if (!top.length) return html;
   let out = replaceMarked(html, 'headlines', storyCardsHtml(top));
-  out = replaceMarked(out, 'headline-jsonld', `<script type="application/ld+json">${itemListJsonLd(top)}</script>`);
+  out = replaceMarked(out, 'headline-jsonld', `<script type="application/ld+json">${itemListJsonLd(top, { name: options.listName })}</script>`);
   return out;
 }
 

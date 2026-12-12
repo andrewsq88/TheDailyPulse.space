@@ -1,5 +1,7 @@
 import { excerptText, getStories } from './feeds.js';
 import { AD_UNITS } from '../../public/ad-units.js';
+import { cleanSourceName } from '../../lib/source-name.js';
+import { sectionById } from '../../lib/sections.js';
 import {
   SITE_ORIGIN,
   PUBLICATION_NAME,
@@ -96,12 +98,59 @@ function otherSitesFooter() {
 </footer>`;
 }
 
-export function renderStoryHtml(story) {
+export function relatedStories(story, stories, limit = 6) {
+  const current = story?.link;
+  const same = [];
+  const other = [];
+  for (const item of stories || []) {
+    if (!item?.link || !item?.title || item.link === current) continue;
+    if (story?.category && item.category === story.category) same.push(item);
+    else other.push(item);
+  }
+  const cap = Math.min(6, Math.max(0, limit));
+  return same.concat(other).slice(0, cap);
+}
+
+function breadcrumbTrail(story, pageUrl, title) {
+  const section = sectionById(story?.category);
+  const crumbs = [{ name: 'Home', href: `${SITE_ORIGIN}/` }];
+  if (section) crumbs.push({ name: section.label, href: `${SITE_ORIGIN}${section.path}` });
+  crumbs.push({ name: title, href: pageUrl });
+  return crumbs;
+}
+
+function breadcrumbHtml(crumbs) {
+  const parts = crumbs.map((crumb, index) => {
+    const last = index === crumbs.length - 1;
+    if (last) return `<span aria-current="page">${escapeHtml(crumb.name)}</span>`;
+    return `<a href="${escapeHtml(crumb.href)}">${escapeHtml(crumb.name)}</a>`;
+  });
+  return `<nav class="crumbs" aria-label="Breadcrumb">${parts.join(' / ')}</nav>`;
+}
+
+function relatedHtml(items) {
+  const list = (Array.isArray(items) ? items : [])
+    .filter((item) => item?.link && item?.title)
+    .slice(0, 6);
+  if (!list.length) return '';
+  const rows = list.map((item) => {
+    const source = cleanSourceName(item.sourceName) || 'News';
+    return `<li><a href="${escapeHtml(storyUrl(item.link))}">${escapeHtml(item.title)}</a><span>${escapeHtml(source)}</span></li>`;
+  }).join('');
+  return `<section class="more" aria-labelledby="more-stories"><h2 id="more-stories">More top stories</h2><ul>${rows}</ul></section>`;
+}
+
+export function renderStoryHtml(story, related = []) {
   const title = String(story.title || '');
-  const source = String(story.sourceName || 'News');
+  const source = cleanSourceName(story.sourceName) || 'News';
   const excerpt = excerptText(story?.description);
   const pageUrl = storyUrl(story.link);
   const published = formatLastmod(story.pubDate);
+  const updatedStamp = Date.parse(story.updated || '');
+  const publishedStamp = Date.parse(story.pubDate || '');
+  const modified = !Number.isNaN(updatedStamp) && (Number.isNaN(publishedStamp) || updatedStamp >= publishedStamp)
+    ? formatLastmod(story.updated)
+    : published;
   const dateLabel = published
     ? new Date(story.pubDate).toLocaleString('en-US', {
       month: 'short',
@@ -122,10 +171,12 @@ export function renderStoryHtml(story) {
   }
   const pageTitle = `${title} | ${PUBLICATION_NAME}`;
   const metaDescription = excerpt || `${title} — ${source}`;
+  const crumbs = breadcrumbTrail(story, pageUrl, title);
   const structured = siteStructuredData();
   const article = {
     '@type': 'NewsArticle',
     headline: title,
+    image,
     inLanguage: 'en',
     url: pageUrl,
     mainEntityOfPage: pageUrl,
@@ -136,13 +187,20 @@ export function renderStoryHtml(story) {
       name: source,
     },
   };
-  if (published) {
-    article.datePublished = published;
-    article.dateModified = published;
-  }
+  if (published) article.datePublished = published;
+  if (modified) article.dateModified = modified;
   if (excerpt) article.description = excerpt;
   if (outbound) article.isBasedOn = outbound;
   structured['@graph'].push(article);
+  structured['@graph'].push({
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.href,
+    })),
+  });
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -151,17 +209,24 @@ export function renderStoryHtml(story) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${escapeHtml(pageTitle)}</title>
   <meta name="description" content="${escapeHtml(metaDescription)}">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="${escapeHtml(pageUrl)}">
+  <link rel="alternate" type="application/rss+xml" title="${escapeHtml(PUBLICATION_NAME)}" href="${SITE_ORIGIN}/rss.xml">
   <meta property="og:title" content="${escapeHtml(pageTitle)}">
   <meta property="og:description" content="${escapeHtml(metaDescription)}">
   <meta property="og:url" content="${escapeHtml(pageUrl)}">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="${escapeHtml(PUBLICATION_NAME)}">
   <meta property="og:image" content="${escapeHtml(image)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(pageTitle)}">
+  <meta name="twitter:description" content="${escapeHtml(metaDescription)}">
+  <meta name="twitter:image" content="${escapeHtml(image)}">
   ${published ? `<meta property="article:published_time" content="${escapeHtml(published)}">` : ''}
+  ${modified ? `<meta property="article:modified_time" content="${escapeHtml(modified)}">` : ''}
   <script type="application/ld+json">${jsonLd(structured)}</script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="/site.css">
   <style>
     body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: Inter, sans-serif; background: #f8fafc; color: #1e293b; }
@@ -172,6 +237,16 @@ export function renderStoryHtml(story) {
     .byline, .note { color: #64748b; font-size: 0.95rem; }
     p { line-height: 1.6; }
     a.read { color: #be123c; font-weight: 600; }
+    .crumbs { margin: 0 0 0.75rem; color: #64748b; font-size: 0.875rem; }
+    .crumbs a { color: #be123c; font-weight: 600; text-decoration: none; }
+    .crumbs a:hover, .crumbs a:focus-visible { text-decoration: underline; }
+    .more { margin-top: 2rem; }
+    .more h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+    .more ul { list-style: none; margin: 0; padding: 0; }
+    .more li { margin: 0 0 0.85rem; }
+    .more a { color: #0f172a; font-weight: 600; text-decoration: none; }
+    .more a:hover, .more a:focus-visible { color: #be123c; }
+    .more span { display: block; margin-top: 0.15rem; color: #64748b; font-size: 0.85rem; font-weight: 400; }
     ${STORY_AD_CSS}
     ${OTHER_SITES_FOOTER_CSS}
   </style>
@@ -186,10 +261,12 @@ export function renderStoryHtml(story) {
   </header>
   <main>
     <article>
+      ${breadcrumbHtml(crumbs)}
       <h1>${escapeHtml(title)}</h1>
       <p class="byline">${dateLabel ? `<time datetime="${escapeHtml(published)}">${escapeHtml(dateLabel)}</time> · ` : ''}${escapeHtml(source)}</p>
       ${insertStoryAds(bodyBlocks)}
     </article>
+    ${relatedHtml(related)}
   </main>
   ${otherSitesFooter()}
   <script type="module" src="/ad-loader.js"></script>
@@ -259,7 +336,7 @@ export async function handler(event) {
     const result = await getStories();
     const story = findStory(result.stories, id);
     if (!story) return htmlResponse(404, renderMissingStoryHtml(missingUrl), false);
-    return htmlResponse(200, renderStoryHtml(story), true);
+    return htmlResponse(200, renderStoryHtml(story, relatedStories(story, result.stories)), true);
   } catch {
     return htmlResponse(404, renderMissingStoryHtml(missingUrl), false);
   }

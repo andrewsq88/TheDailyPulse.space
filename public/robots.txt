@@ -5,6 +5,7 @@ Disallow: /admin/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /

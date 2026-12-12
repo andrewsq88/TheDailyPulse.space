@@ -5,19 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Daily Pulse: Today's Top News Stories in One Page</title>
     <meta name="description" content="The day's top stories from business, tech, markets and the world, gathered on one page. Catch up in minutes.">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="google-site-verification" content="2N901cMjWSixwZhx50m3ddt9PTHsdCrLeDFb_9-6raQ" />
     <link rel="canonical" href="https://thedailypulse.space/">
+    <link rel="alternate" type="application/rss+xml" title="The Daily Pulse" href="https://thedailypulse.space/rss.xml">
     <meta property="og:title" content="The Daily Pulse: Today's Top News Stories in One Page">
     <meta property="og:description" content="The day's top stories from business, tech, markets and the world, gathered on one page. Catch up in minutes.">
     <meta property="og:url" content="https://thedailypulse.space/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="The Daily Pulse">
-    <meta property="og:image" content="https://thedailypulse.space/dp-logo.jpg">
+    <meta property="og:image" content="https://thedailypulse.space/og-home.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Daily Pulse">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="The Daily Pulse: Today's Top News Stories in One Page">
     <meta name="twitter:description" content="The day's top stories from business, tech, markets and the world, gathered on one page. Catch up in minutes.">
-    <meta name="twitter:image" content="https://thedailypulse.space/dp-logo.jpg">
+    <meta name="twitter:image" content="https://thedailypulse.space/og-home.jpg">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -52,7 +56,9 @@
     <!-- lcp-preload:start -->
     <!-- lcp-preload:end -->
     <link rel="stylesheet" href="/site.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"></noscript>
+    <script>window.__PULSE_SECTION__='all';</script>
     <script src="/consent.js" defer></script>
     <script src="/cookieless-analytics.js" defer></script>
 </head>
@@ -69,8 +75,12 @@
                     </div>
                 </div>
 
-                <nav class="hidden md:flex space-x-2" id="desktop-nav">
-                    </nav>
+                <nav class="hidden md:flex space-x-2" id="desktop-nav" aria-label="Sections">
+                    <a href="/" data-nav="desktop" data-section="all" aria-current="page" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-md">All News</a>
+                    <a href="/tech" data-nav="desktop" data-section="tech" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 text-slate-600 hover:text-brand-600 hover:bg-brand-50">Technology</a>
+                    <a href="/finance" data-nav="desktop" data-section="finance" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 text-slate-600 hover:text-brand-600 hover:bg-brand-50">Finance</a>
+                    <a href="/world" data-nav="desktop" data-section="world" class="px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 text-slate-600 hover:text-brand-600 hover:bg-brand-50">Global</a>
+                </nav>
 
                 <button class="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"/></svg>
@@ -79,7 +89,11 @@
         </div>
 
         <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 p-4 space-y-2 shadow-lg">
-            </div>
+            <a href="/" data-nav="mobile" data-section="all" aria-current="page" class="block w-full text-left px-4 py-3 rounded-md bg-brand-50 font-medium text-brand-700">All News</a>
+            <a href="/tech" data-nav="mobile" data-section="tech" class="block w-full text-left px-4 py-3 rounded-md hover:bg-brand-50 font-medium text-slate-700 transition-colors">Technology</a>
+            <a href="/finance" data-nav="mobile" data-section="finance" class="block w-full text-left px-4 py-3 rounded-md hover:bg-brand-50 font-medium text-slate-700 transition-colors">Finance</a>
+            <a href="/world" data-nav="mobile" data-section="world" class="block w-full text-left px-4 py-3 rounded-md hover:bg-brand-50 font-medium text-slate-700 transition-colors">Global</a>
+        </div>
     </header>
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
@@ -89,7 +103,7 @@
                 <div class="flex items-center justify-between mb-6">
                     <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
                         <span class="w-2 h-6 bg-gradient-to-b from-brand-500 to-brand-700 rounded-full shadow-sm"></span>
-                        Latest Stories
+                        <span data-section-heading>Latest Stories</span>
                     </h2>
                     <span id="last-updated" class="text-xs text-slate-500 font-mono bg-slate-100 px-2 py-1 rounded">Updating...</span>
                 </div>
@@ -460,50 +474,13 @@
             }
         });
 
-        const categories = [
-            { id: 'all', label: 'All News' },
-            { id: 'tech', label: 'Technology' },
-            { id: 'finance', label: 'Finance' },
-            { id: 'world', label: 'Global' }
-        ];
-
-        let currentCategory = 'all';
-        let renderedCategory = document.getElementById('news-feed').querySelector('article') ? 'all' : '';
+        const SECTION = window.__PULSE_SECTION__ || 'all';
+        let renderedCategory = document.getElementById('news-feed').querySelector('article') ? SECTION : '';
 
         document.addEventListener('DOMContentLoaded', () => {
-            renderedCategory = document.getElementById('news-feed').querySelector('article') ? 'all' : '';
-            renderNav();
-            loadNews('all');
+            renderedCategory = document.getElementById('news-feed').querySelector('article') ? SECTION : '';
+            loadNews(SECTION);
         });
-
-        function renderNav() {
-            const desktopNav = document.getElementById('desktop-nav');
-            const mobileNav = document.getElementById('mobile-menu');
-
-            desktopNav.innerHTML = '';
-            mobileNav.innerHTML = '';
-
-            categories.forEach(cat => {
-                const btnClasses = `px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${cat.id === currentCategory ? 'bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-md' : 'text-slate-600 hover:text-brand-600 hover:bg-brand-50'}`;
-
-                const btn = document.createElement('button');
-                btn.innerText = cat.label;
-                btn.className = btnClasses;
-                btn.onclick = () => { updateActiveNav(cat.id); loadNews(cat.id); };
-                desktopNav.appendChild(btn);
-
-                const mBtn = document.createElement('button');
-                mBtn.innerText = cat.label;
-                mBtn.className = "block w-full text-left px-4 py-3 rounded-md hover:bg-brand-50 font-medium text-slate-700 transition-colors";
-                mBtn.onclick = () => { document.getElementById('mobile-menu').classList.toggle('hidden'); updateActiveNav(cat.id); loadNews(cat.id); };
-                mobileNav.appendChild(mBtn);
-            });
-        }
-
-        function updateActiveNav(id) {
-            currentCategory = id;
-            renderNav();
-        }
 
         function plainText(value) {
             return String(value || '').replace(/<[^>]*>?/gm, '');
@@ -523,6 +500,16 @@
             try {
                 const url = new URL(String(value), 'https://thedailypulse.space');
                 if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+            } catch (error) {}
+            return '';
+        }
+
+        function storyHref(item) {
+            try {
+                const url = new URL(String(item && item.pageUrl || ''));
+                if (url.protocol === 'https:' && url.hostname === 'thedailypulse.space' && /^\/stories\/[a-f0-9]{20}$/.test(url.pathname)) {
+                    return url.origin + url.pathname;
+                }
             } catch (error) {}
             return '';
         }
@@ -571,7 +558,7 @@
             items.forEach((item, index) => {
                 const sourceName = plainText(item.sourceName || 'News');
                 const title = plainText(item.title || '');
-                const link = safeHttpUrl(item.link) || '#';
+                const link = storyHref(item);
                 const description = plainText(item.description).substring(0, 120);
                 const parsedDate = new Date(item.pubDate);
                 const dateStr = Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -592,15 +579,15 @@
                             <span>${escapeHtml(dateStr)}</span>
                         </div>
                         <h3 class="font-bold text-slate-900 text-lg leading-tight mb-3 line-clamp-2 group-hover:text-brand-600 transition-colors duration-200">
-                            <a href="${escapeHtml(link)}" target="_blank">${escapeHtml(title)}</a>
+                            ${link ? `<a href="${escapeHtml(link)}">${escapeHtml(title)}</a>` : escapeHtml(title)}
                         </h3>
                         <p class="text-slate-600 text-sm line-clamp-3 mb-4 flex-grow">
                             ${escapeHtml(description)}...
                         </p>
-                        <a href="${escapeHtml(link)}" target="_blank" class="inline-flex items-center text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors mt-auto">
+                        ${link ? `<a href="${escapeHtml(link)}" class="inline-flex items-center text-sm font-semibold text-brand-600 hover:text-brand-700 transition-colors mt-auto">
                             Read Article
                             <svg class="w-4 h-4 ml-1 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                        </a>
+                        </a>` : ''}
                     </div>
                 `;
                 container.appendChild(card);

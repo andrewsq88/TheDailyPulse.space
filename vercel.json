@@ -5,7 +5,10 @@
   "outputDirectory": "dist",
   "functions": {
     "api/home.js": {
-      "includeFiles": "{index.html,dist/index.html}"
+      "includeFiles": "{index.html,build/home-template.html}"
+    },
+    "api/section.js": {
+      "includeFiles": "{index.html,build/home-template.html}"
     }
   },
   "rewrites": [
@@ -16,6 +19,22 @@
     {
       "source": "/index.html",
       "destination": "/api/home"
+    },
+    {
+      "source": "/tech",
+      "destination": "/api/section?category=tech"
+    },
+    {
+      "source": "/finance",
+      "destination": "/api/section?category=finance"
+    },
+    {
+      "source": "/world",
+      "destination": "/api/section?category=world"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/api/rss"
     },
     {
       "source": "/.netlify/functions/:name",
@@ -34,18 +53,6 @@
       "destination": "/api/story?id=:id"
     },
     {
-      "source": "/privacy",
-      "destination": "/privacy.html"
-    },
-    {
-      "source": "/terms",
-      "destination": "/terms.html"
-    },
-    {
-      "source": "/cookies",
-      "destination": "/cookies.html"
-    },
-    {
       "source": "/:file([^/]+\\.txt)",
       "destination": "/api/indexnow-key?file=:file"
     }
@@ -61,6 +68,21 @@
       ],
       "destination": "https://thedailypulse.space/:path*",
       "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html",
+      "statusCode": 301
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html",
+      "statusCode": 301
     }
   ],
   "headers": [

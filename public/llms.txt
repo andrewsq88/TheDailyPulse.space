@@ -2,16 +2,17 @@
 
 > A daily one-page news digest. The day's top stories from business, tech, markets, and the world, gathered on one page so readers can catch up in minutes.
 
-The Daily Pulse is a one-page news digest at https://thedailypulse.space/. It collects headlines from public RSS feeds and shows them together. Each card links to the original publisher. Story pages on this site are short excerpts with that source link, not full reprints.
+The Daily Pulse is a one-page news digest at https://thedailypulse.space/. It collects headlines from public RSS feeds and shows them together. Each card links to a story page on this site. Story pages are short excerpts with a link to the original publisher, not full reprints.
 
-Technology, Finance, and Global are filters on that same home page.
+Technology, Finance, and Global each have their own page.
 
 ## Main sections
 
-- [Today's digest](https://thedailypulse.space/): The one-page digest, including Technology, Finance, and Global
-- [Technology](https://thedailypulse.space/): Technology headlines on the daily digest
-- [Finance](https://thedailypulse.space/): Markets and finance headlines on the daily digest
-- [Global](https://thedailypulse.space/): World news headlines on the daily digest
+- [Today's digest](https://thedailypulse.space/): The one-page digest
+- [Technology](https://thedailypulse.space/tech): Technology headlines
+- [Finance](https://thedailypulse.space/finance): Markets and finance headlines
+- [Global](https://thedailypulse.space/world): World news headlines
+- [RSS](https://thedailypulse.space/rss.xml): The same stories as an RSS feed
 - [Privacy policy](https://thedailypulse.space/privacy.html): How The Daily Pulse handles reader data
 - [Terms of service](https://thedailypulse.space/terms.html): Terms for using The Daily Pulse
 - [Cookie policy](https://thedailypulse.space/cookies.html): Cookies and the advertising-cookie choice

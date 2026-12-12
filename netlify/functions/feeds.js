@@ -3,8 +3,9 @@
  * never chooses what the server fetches. Responses are cached for 12 minutes
  * in a warm instance and for 15 minutes on Netlify's CDN.
  */
-import { escapeHtml, itemListJsonLd, storyCardsHtml } from '../../lib/headline-render.js';
-import { noteFreshStories, resetSearchIndexState } from '../../lib/search-index.js';
+import { itemListJsonLd, storyCardsHtml } from '../../lib/headline-render.js';
+import { cleanSourceName } from '../../lib/source-name.js';
+import { noteFreshStories, resetSearchIndexState, storyUrl } from '../../lib/search-index.js';
 
 const CACHE_TTL_MS = 12 * 60 * 1000;
 const CDN_MAX_AGE_SECONDS = 900;
@@ -106,20 +107,47 @@ function itemLink(block) {
   return fallback;
 }
 
-function itemImage(block) {
-  const patterns = [
-    /<media:thumbnail\b[^>]*\burl="([^"]+)"/i,
-    /<media:content\b[^>]*\burl="([^"]+)"/i,
-    /<enclosure\b[^>]*\burl="([^"]+)"/i,
-    /<img\b[^>]*\bsrc="([^"]+)"/i,
-  ];
-  for (const pattern of patterns) {
-    const match = pattern.exec(block);
-    if (!match) continue;
-    const url = cleanHttpUrl(match[1]);
-    if (url) return url;
+const WIDE_IMAGE_PX = 1200;
+const IMAGE_KIND_ORDER = ['media:thumbnail', 'media:content', 'enclosure', 'img'];
+
+function imageCandidates(block) {
+  const tags = block.matchAll(/<(media:thumbnail|media:content|enclosure|img)\b[^>]*>/gi);
+  const found = [];
+  for (const match of tags) {
+    const tag = match[0];
+    const kind = match[1].toLowerCase();
+    const urlMatch = /\b(?:url|src)\s*=\s*["']([^"']+)["']/i.exec(tag);
+    if (!urlMatch) continue;
+    const url = cleanHttpUrl(urlMatch[1]);
+    if (!url) continue;
+    const type = /\btype\s*=\s*["']([^"']+)["']/i.exec(tag);
+    const medium = /\bmedium\s*=\s*["']([^"']+)["']/i.exec(tag);
+    if (medium && medium[1].toLowerCase() !== 'image') continue;
+    if (type && !/^image\//i.test(type[1])) continue;
+    const widthMatch = /\bwidth\s*=\s*["'](\d+)["']/i.exec(tag);
+    const width = widthMatch ? Number(widthMatch[1]) : 0;
+    found.push({ kind, url, width });
+  }
+  return found;
+}
+
+/** Prefer a feed image that is at least 1200px wide. Otherwise keep the historical kind order. */
+export function pickFeedImage(block) {
+  const candidates = imageCandidates(String(block || ''));
+  const wide = candidates.filter((candidate) => candidate.width >= WIDE_IMAGE_PX);
+  if (wide.length) {
+    wide.sort((a, b) => b.width - a.width);
+    return wide[0].url;
+  }
+  for (const kind of IMAGE_KIND_ORDER) {
+    const found = candidates.find((candidate) => candidate.kind === kind);
+    if (found) return found.url;
   }
   return '';
+}
+
+function itemImage(block) {
+  return pickFeedImage(block);
 }
 
 export function excerptText(value) {
@@ -140,7 +168,7 @@ function blocksOf(xml, tagName) {
 export function parseFeedXml(xml, meta) {
   const source = String(xml || '');
   const head = source.split(/<item\b|<entry\b/i)[0] || '';
-  const sourceName = plainText(tagText(head, 'title')) || meta.fallbackName;
+  const sourceName = cleanSourceName(plainText(tagText(head, 'title'))) || meta.fallbackName;
   const blocks = blocksOf(source, 'item').concat(blocksOf(source, 'entry')).slice(0, PER_FEED_LIMIT);
   const stories = [];
 
@@ -226,7 +254,9 @@ export async function getStories({ fetchImpl = globalThis.fetch, now = Date.now(
   for (const story of stories) {
     if (seen.has(story.link)) continue;
     seen.add(story.link);
-    unique.push(withoutTimestamp(story));
+    const item = withoutTimestamp(story);
+    item.pageUrl = storyUrl(story.link);
+    unique.push(item);
   }
 
   if (unique.length > 0) {
