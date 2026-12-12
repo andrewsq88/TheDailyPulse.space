@@ -93,6 +93,7 @@ function otherSitesFooter() {
       <li><a href="/privacy.html">Privacy Policy</a></li>
       <li><a href="/terms.html">Terms of Service</a></li>
       <li><a href="/cookies.html">Cookie Policy</a></li>
+      <li><a href="/advertise">Advertise</a></li>
     </ul>
   </nav>
 </footer>`;

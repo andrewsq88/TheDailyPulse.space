@@ -114,6 +114,7 @@ describe('story display ads', () => {
     assert.equal(adsAllowedOnPath('/privacy.html'), false);
     assert.equal(adsAllowedOnPath('/terms'), false);
     assert.equal(adsAllowedOnPath('/cookies.html'), false);
+    assert.equal(adsAllowedOnPath('/advertise'), false);
     assert.equal(adsAllowedOnPath('/stories/abc'), true);
     assert.equal(adsAllowedOnPath('/'), true);
     const rules = readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8');

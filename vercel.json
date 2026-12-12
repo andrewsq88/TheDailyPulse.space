@@ -33,6 +33,10 @@
       "destination": "/api/section?category=world"
     },
     {
+      "source": "/advertise",
+      "destination": "/api/advertise"
+    },
+    {
       "source": "/rss.xml",
       "destination": "/api/rss"
     },
